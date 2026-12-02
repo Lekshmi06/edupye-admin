@@ -36,7 +36,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       .then((data) => {
         if (active) setKpis(data);
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };

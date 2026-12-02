@@ -531,6 +531,35 @@ export const tuitionAdminService = {
     return data;
   },
 
+  async getTeacherProfileVerification(teacherId: string): Promise<any> {
+    const res = await fetch(`${API_BASE_URL}/api/admin/tuition/teachers/${teacherId}/profile-verification`, {
+      headers: authService.getAuthHeaders(),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.message || 'Failed to fetch teacher profile verification');
+    }
+    return data.data;
+  },
+
+  async reviewTeacherVerificationSection(
+    teacherId: string,
+    section: string,
+    status: 'verified' | 'rejected',
+    rejectionReason?: string
+  ): Promise<any> {
+    const res = await fetch(`${API_BASE_URL}/api/admin/tuition/teachers/${teacherId}/profile-verification/${section}/review`, {
+      method: 'PATCH',
+      headers: authService.getAuthHeaders(),
+      body: JSON.stringify({ status, rejectionReason }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.message || 'Failed to review verification section');
+    }
+    return data.data;
+  },
+
   async getStudents(): Promise<AdminStudentItem[]> {
     const res = await fetch(`${API_BASE_URL}/api/admin/tuition/students`, {
       headers: authService.getAuthHeaders(),

@@ -13,6 +13,7 @@ import { useToast } from '../../hooks/useToast';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Loader } from '../common/Loader';
+import { TeacherVerificationDrawer } from './TeacherVerificationDrawer';
 
 interface EdupyeTuitionAdminPageProps {
   onNavigateDashboard?: () => void;
@@ -38,6 +39,7 @@ export const EdupyeTuitionAdminPage: React.FC<EdupyeTuitionAdminPageProps> = ({ 
   const [search, setSearch] = useState<string>('');
 
   // Teacher filters
+  const [verifyingTeacherId, setVerifyingTeacherId] = useState<string | null>(null);
   const [teacherStatusFilter, setTeacherStatusFilter] = useState<'all' | 'pending' | 'approved' | 'revoked'>('all');
   const [teacherSubjectFilter, setTeacherSubjectFilter] = useState<string>('all');
   const [teacherAssignFilter, setTeacherAssignFilter] = useState<'all' | 'assigned' | 'unassigned'>('all');
@@ -1042,6 +1044,14 @@ export const EdupyeTuitionAdminPage: React.FC<EdupyeTuitionAdminPageProps> = ({ 
                             </td>
                             <td style={{ padding: '12px 16px', textAlign: 'right' }}>
                               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                                <Button
+                                  variant="outline"
+                                  style={{ padding: '5px 9px', fontSize: 12, borderColor: '#d97706', color: '#b45309', background: '#fffbeb' }}
+                                  onClick={() => setVerifyingTeacherId(t.id)}
+                                  title="View Full Profile & Verify Credentials"
+                                >
+                                  <i className="fas fa-id-card" style={{ marginRight: 4 }} /> View Profile &amp; Docs
+                                </Button>
                                 {isPending && (
                                   <>
                                     <Button
@@ -2682,6 +2692,14 @@ export const EdupyeTuitionAdminPage: React.FC<EdupyeTuitionAdminPageProps> = ({ 
           </div>
         </div>
       )}
+
+      {/* Teacher Profile & Credential Verification Slide-over Drawer */}
+      <TeacherVerificationDrawer
+        isOpen={Boolean(verifyingTeacherId)}
+        teacherId={verifyingTeacherId || ''}
+        onClose={() => setVerifyingTeacherId(null)}
+        onStatusUpdated={loadData}
+      />
     </div>
   );
 };

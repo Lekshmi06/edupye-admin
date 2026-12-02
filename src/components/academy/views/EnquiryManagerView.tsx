@@ -138,14 +138,36 @@ export const EnquiryManagerView: React.FC<EnquiryManagerViewProps> = ({
   };
 
   const getFrontendClientBaseUrl = () => {
+    const configuredUrl = (import.meta.env.VITE_MAIN_FRONTEND_URL as string | undefined)?.trim();
+    if (configuredUrl) {
+      return configuredUrl.replace(/\/+$/, '');
+    }
+
     if (typeof window !== 'undefined') {
       const { protocol, hostname, port } = window.location;
-      if (port === '5174') {
-        return `${protocol}//${hostname}:5173`;
+      // In local development, port 5174 is admin, port 5173 is student/main frontend
+      if (hostname === 'localhost' || hostname === '127.0.0.1') {
+        if (port === '5174') {
+          return `${protocol}//${hostname}:5173`;
+        }
+        return `${protocol}//${hostname}${port ? ':' + port : ''}`;
       }
-      return `${protocol}//${hostname}${port ? ':' + port : ''}`;
     }
-    return 'http://localhost:5173';
+
+    // Default to main EduPye platform in production
+    return 'https://pegpo-frontend-production.vercel.app';
+  };
+
+  const getStudentLink = (details: any) => {
+    const base = getFrontendClientBaseUrl();
+    const token = details?.studentToken || activeDemoEnquiry?.studentToken;
+    return token ? `${base}/demo-room/${token}` : `${base}/demo-room`;
+  };
+
+  const getTeacherLink = (details: any) => {
+    const base = getFrontendClientBaseUrl();
+    const token = details?.teacherToken || activeDemoEnquiry?.teacherToken;
+    return token ? `${base}/demo-room/${token}` : `${base}/demo-room`;
   };
 
   const handleOpenScheduleDemoModal = (enq: AcademyEnquiryItem) => {
@@ -232,7 +254,11 @@ export const EnquiryManagerView: React.FC<EnquiryManagerViewProps> = ({
       });
 
       showToast(`Trial Demo scheduled with ${selectedTutor?.name || 'Tutor'}!`, 'success');
-      setDemoSuccessDetails(res.demoDetails);
+      setDemoSuccessDetails({
+        ...res.demoDetails,
+        studentLink: getStudentLink(res.demoDetails),
+        teacherLink: getTeacherLink(res.demoDetails),
+      });
       setIsRescheduling(false);
       loadEnquiries();
     } catch (err: any) {
@@ -1086,7 +1112,7 @@ export const EnquiryManagerView: React.FC<EnquiryManagerViewProps> = ({
                     <input
                       type="text"
                       readOnly
-                      value={demoSuccessDetails.studentLink || `${getFrontendClientBaseUrl()}/demo-room/${demoSuccessDetails.studentToken}`}
+                      value={getStudentLink(demoSuccessDetails)}
                       style={{
                         flex: 1,
                         padding: '8px 12px',
@@ -1102,7 +1128,7 @@ export const EnquiryManagerView: React.FC<EnquiryManagerViewProps> = ({
                       type="button"
                       onClick={() =>
                         copyToClipboard(
-                          demoSuccessDetails.studentLink || `${getFrontendClientBaseUrl()}/demo-room/${demoSuccessDetails.studentToken}`,
+                          getStudentLink(demoSuccessDetails),
                           'student'
                         )
                       }
@@ -1131,7 +1157,7 @@ export const EnquiryManagerView: React.FC<EnquiryManagerViewProps> = ({
                           demoSuccessDetails.scheduledAt
                             ? new Date(demoSuccessDetails.scheduledAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
                             : 'As agreed'
-                        }\nClassroom Link (No login required):\n${demoSuccessDetails.studentLink || `${getFrontendClientBaseUrl()}/demo-room/${demoSuccessDetails.studentToken}`}\n\nWe look forward to seeing you in class!`
+                        }\nClassroom Link (No login required):\n${getStudentLink(demoSuccessDetails)}\n\nWe look forward to seeing you in class!`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -1212,7 +1238,7 @@ export const EnquiryManagerView: React.FC<EnquiryManagerViewProps> = ({
                     <input
                       type="text"
                       readOnly
-                      value={demoSuccessDetails.teacherLink || `${getFrontendClientBaseUrl()}/demo-room/${demoSuccessDetails.teacherToken}`}
+                      value={getTeacherLink(demoSuccessDetails)}
                       style={{
                         flex: 1,
                         padding: '8px 12px',
@@ -1228,7 +1254,7 @@ export const EnquiryManagerView: React.FC<EnquiryManagerViewProps> = ({
                       type="button"
                       onClick={() =>
                         copyToClipboard(
-                          demoSuccessDetails.teacherLink || `${getFrontendClientBaseUrl()}/demo-room/${demoSuccessDetails.teacherToken}`,
+                          getTeacherLink(demoSuccessDetails),
                           'teacher'
                         )
                       }
@@ -1257,7 +1283,7 @@ export const EnquiryManagerView: React.FC<EnquiryManagerViewProps> = ({
                           demoSuccessDetails.scheduledAt
                             ? new Date(demoSuccessDetails.scheduledAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
                             : 'Scheduled'
-                        }\nYour Host Link:\n${demoSuccessDetails.teacherLink || `${getFrontendClientBaseUrl()}/demo-room/${demoSuccessDetails.teacherToken}`}`
+                        }\nYour Host Link:\n${getTeacherLink(demoSuccessDetails)}`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"

@@ -25,9 +25,39 @@ export interface LoginResponse {
 const TOKEN_KEY = 'curemaso_auth_token';
 const USER_KEY = 'curemaso_auth_user';
 
+function isJwtExpiredOrMalformed(token: string | null | undefined): boolean {
+  if (!token || typeof token !== 'string') return true;
+  const parts = token.trim().split('.');
+  if (parts.length !== 3) return true;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    const payload = JSON.parse(jsonPayload);
+    if (!payload || typeof payload !== 'object') return true;
+    if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()) {
+      return true;
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 export const authService = {
   getToken(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token || isJwtExpiredOrMalformed(token)) {
+      if (token) {
+        this.clearSession();
+      }
+      return null;
+    }
+    return token;
   },
 
   setSession(token: string, user: AuthUser): void {

@@ -53,6 +53,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setToken(authService.getToken());
     } catch (err) {
       console.warn('Failed to refresh user session:', err);
+      authService.clearSession();
       setUser(null);
       setToken(null);
     } finally {

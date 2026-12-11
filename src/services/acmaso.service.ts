@@ -1,3 +1,5 @@
+import { API_BASE_URL } from './apiConfig';
+import { authService } from './auth.service';
 import type {
   Account,
   Party,
@@ -18,24 +20,20 @@ import type {
   Gstr2ReportData
 } from '../types/acmaso';
 
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000')
-  .replace(/\/api\/?$/, '')
-  .replace(/\/+$/, '');
-
-const HEADERS = {
-  'Content-Type': 'application/json',
-  'x-admin-key': 'admin',
-};
+const API_BASE = API_BASE_URL;
 
 async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const token = authService.getToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers as Record<string, string> | undefined),
+  };
   const url = `${API_BASE}/api/acmaso${endpoint}`;
   try {
     const res = await fetch(url, {
       ...options,
-      headers: {
-        ...HEADERS,
-        ...(options.headers || {}),
-      },
+      headers,
     });
 
     if (!res.ok) {

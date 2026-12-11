@@ -1,3 +1,6 @@
+import { API_BASE_URL as ROOT_API_URL } from './apiConfig';
+import { authService } from './auth.service';
+
 export class ApiError extends Error {
   readonly status: number;
   readonly details: unknown;
@@ -14,7 +17,7 @@ interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000/api';
+const API_BASE_URL = `${ROOT_API_URL}/api`;
 
 async function readResponseBody(response: Response) {
   const contentType = response.headers.get('content-type') ?? '';
@@ -49,11 +52,9 @@ export async function apiRequest<T>(
   }
 
   // Admin authentication header
-  if (!headers.has('Authorization')) {
-    headers.set('Authorization', 'Bearer admin-token');
-  }
-  if (!headers.has('x-admin-key')) {
-    headers.set('x-admin-key', 'admin');
+  const token = authService.getToken();
+  if (!headers.has('Authorization') && token) {
+    headers.set('Authorization', `Bearer ${token}`);
   }
 
   let response: Response;
